@@ -1,0 +1,40 @@
+# Environment secrets
+backend/.env
+alzheimers-detection/.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+*.egg-info/
+
+# Node
+frontend/node_modules/
+frontend/dist/
+
+# Logs
+*.log
+backend/logs/
+backend/static/shap_plots/
+
+# DB files
+backend/instance/
+*.db
+
+# Model binaries (large files)
+backend/model/*.h5
+backend/model/*.pkl
+alzheimers-detection/model/*.h5
+alzheimers-detection/model/*.pkl
+
+# Misc
+.DS_Store
+Thumbs.db
+shapes_output.txt
+train_output.txt
+train_report.txt
+diagnostic_report.csv

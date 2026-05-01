@@ -1,0 +1,104 @@
+/* Base Styles */
+body {
+    background: linear-gradient(135deg, #f3e5f5 0%, #fafafa 100%); /* Light purple gradient */
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    min-height: 100vh;
+}
+
+/* Container and Layout */
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+/* Header */
+header h1 {
+    font-weight: 700;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+    color: #6a1b9a; /* Deep purple for header */
+}
+
+/* Cards */
+.card {
+    border: none;
+    border-radius: 15px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+}
+
+.card-header {
+    border-radius: 15px 15px 0 0 !important;
+}
+
+/* Form Elements */
+.form-control, .form-select {
+    border-radius: 10px;
+    border: 2px solid #ce93d8; /* Light purple border */
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: #9c27b0; /* Medium purple */
+    box-shadow: 0 0 0 0.2rem rgba(156, 39, 176, 0.25); /* Purple focus shadow */
+}
+
+/* Buttons */
+.btn {
+    border-radius: 10px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn:hover {
+    transform: scale(1.05);
+}
+
+.btn-primary {
+    background: linear-gradient(45deg, #9c27b0, #6a1b9a); /* Purple gradient */
+    border: none;
+}
+
+.btn-secondary {
+    background: linear-gradient(45deg, #ba68c8, #9c27b0); /* Lighter purple gradient */
+    border: none;
+}
+
+/* Alerts */
+.alert {
+    border-radius: 10px;
+    font-weight: 500;
+}
+
+/* Footer */
+footer {
+    padding: 20px 0;
+    border-top: 1px solid #e1bee7; /* Light purple border */
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+    .container {
+        padding: 0 15px;
+    }
+    .card {
+        margin-bottom: 20px;
+    }
+    .btn {
+        width: 100%;
+        margin-bottom: 10px;
+    }
+}
+
+/* Custom Animations */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.card {
+    animation: fadeIn 0.5s ease-in-out;
+}

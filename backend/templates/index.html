@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AlzDetect AI | Professional Medical Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --med-primary: #6d28d9;
+            /* Violet */
+            --med-secondary: #8b5cf6;
+            /* Light Violet */
+            --med-dark: #1e1b4b;
+            --med-success: #10b981;
+            --med-warning: #f59e0b;
+            --med-danger: #ef4444;
+            --med-bg: #f5f3ff;
+            /* Very light violet */
+            --card-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.08);
+        }
+
+        body {
+            background: radial-gradient(circle at top right, #ede9fe 0%, #f5f3ff 100%);
+            min-height: 100vh;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            color: var(--med-dark);
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(109, 40, 217, 0.1);
+        }
+
+        .dashboard-container {
+            padding: 2rem 1.5rem;
+        }
+
+        .card {
+            border: 1px solid rgba(109, 40, 217, 0.05);
+            border-radius: 16px;
+            box-shadow: var(--card-shadow);
+            height: 100%;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(5px);
+        }
+
+        .card-header {
+            background: none;
+            border-bottom: 1px solid #f1f5f9;
+            padding: 1.25rem 1.5rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .card-header i {
+            font-size: 1.25rem;
+            margin-right: 0.75rem;
+            color: var(--med-primary);
+        }
+
+        .card-header h6 {
+            margin-bottom: 0;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--med-dark);
+            font-size: 0.85rem;
+        }
+
+        .btn-predict {
+            background: var(--med-primary);
+            color: white;
+            border-radius: 12px;
+            padding: 12px;
+            font-weight: 600;
+            border: none;
+            transition: all 0.2s;
+        }
+
+        .btn-predict:hover {
+            background: var(--med-secondary);
+            transform: translateY(-1px);
+        }
+
+        .input-section-title {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #64748b;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid #f1f5f9;
+            padding-bottom: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .form-label {
+            font-weight: 600;
+            font-size: 0.825rem;
+            color: #475569;
+        }
+
+        .form-control,
+        .form-select {
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            padding: 0.6rem 0.75rem;
+            font-size: 0.9rem;
+        }
+
+        .form-control:focus {
+            border-color: var(--med-primary);
+            box-shadow: 0 0 0 3px rgba(58, 90, 241, 0.1);
+        }
+
+        .gauge-container {
+            height: 160px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .gauge-value {
+            position: absolute;
+            top: 60%;
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--med-dark);
+        }
+
+        .stage-banner {
+            padding: 1.5rem;
+            border-radius: 12px;
+            background: #f1f5f9;
+            text-align: center;
+        }
+
+        .stage-name {
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: var(--med-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .biomarker-track {
+            position: relative;
+            height: 10px;
+            background: #f1f5f9;
+            border-radius: 5px;
+            margin: 35px 0 10px 0;
+        }
+
+        .biomarker-range-safe {
+            position: absolute;
+            height: 100%;
+            border-radius: 5px;
+            opacity: 0.3;
+        }
+
+        .biomarker-marker {
+            position: absolute;
+            top: -14px;
+            width: 4px;
+            height: 38px;
+            background: var(--med-dark);
+            border-radius: 2px;
+            transform: translateX(-50%);
+            z-index: 2;
+        }
+
+        .biomarker-marker::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -6px;
+            width: 16px;
+            height: 16px;
+            background: white;
+            border: 4px solid var(--med-primary);
+            border-radius: 50%;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .ratio-box {
+            padding: 1rem;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .recommendation-pill {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 0.75rem;
+        }
+
+        .recommendation-pill i {
+            margin-right: 0.75rem;
+            margin-top: 0.2rem;
+            color: var(--med-primary);
+        }
+
+        /* Loading Overlay */
+        #loadingOverlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(255, 255, 255, 0.95);
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        .spinner-container {
+            width: 300px;
+            text-align: center;
+        }
+
+        .loading-step {
+            opacity: 0.3;
+            transition: all 0.3s;
+            margin-bottom: 1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .loading-step.active {
+            opacity: 1;
+            color: var(--med-primary);
+            font-size: 1.1rem;
+        }
+
+        .loading-step i {
+            margin-right: 10px;
+        }
+
+        .export-btn {
+            border-radius: 8px;
+            font-weight: 600;
+            padding: 0.5rem 1rem;
+        }
+
+        .x-small {
+            font-size: 0.75rem;
+        }
+
+        .letter-spacing-1 {
+            letter-spacing: 1px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar py-2 py-md-3 sticky-top">
+        <div class="container-fluid px-3 px-md-4 d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center">
+                <div>
+                    <h5 class="mb-0 fw-bold"
+                        style="font-size: 1.15rem; color: var(--med-primary); letter-spacing: -0.5px;">AlzDetect AI</h5>
+                    <p class="mb-0 x-small text-muted d-none d-sm-block">Clinical Decision Support v2.5</p>
+                </div>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <button class="btn btn-sm btn-outline-secondary export-btn py-1" disabled style="font-size: 0.75rem;">
+                    <i class="bi bi-lock-fill me-1"></i> Physician Portal
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay">
+        <div class="spinner-container">
+            <div class="spinner-border text-primary mb-4" style="width: 3rem; height: 3rem;" role="status"></div>
+            <div id="step1" class="loading-step active"><i class="bi bi-search"></i> Running biomarker analysis...</div>
+            <div id="step2" class="loading-step"><i class="bi bi-cpu"></i> Executing ML ensemble prediction...</div>
+            <div id="step3" class="loading-step"><i class="bi bi-file-earmark-medical"></i> Generating clinical
+                insights...</div>
+        </div>
+    </div>
+
+    <div class="dashboard-container">
+        <form id="analysisForm" action="/" method="post">
+            <!-- Row 1: Patient Input | Risk Score | Clinical Stage -->
+            <div class="row g-4 mb-4">
+                <!-- Patient Input (Large Card) -->
+                <div class="col-xl-6 col-md-12">
+                    <div class="card p-4">
+                        <div class="card-header border-0 p-0 mb-4">
+                            <i class="bi bi-person-fill"></i>
+                            <h6>Patient Information System</h6>
+                        </div>
+
+                        <div class="input-section-title"><i class="bi bi-card-text me-2"></i> Patient Details</div>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label">Full Name</label>
+                                <input type="text" class="form-control" name="patient_name" id="patient_name"
+                                    placeholder="E.g. Harold Finch"
+                                    value="{{ patient_name_val if patient_name_val else '' }}">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Age</label>
+                                <input type="number" class="form-control" name="age" id="age"
+                                    value="{{ age_val if age_val else '' }}">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Gender</label>
+                                <select class="form-select" name="gender">
+                                    <option value="Male" {{ 'selected' if gender_val=='Male' }}>Male</option>
+                                    <option value="Female" {{ 'selected' if gender_val=='Female' }}>Female</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="input-section-title"><i class="bi bi-droplet-fill me-2"></i> Clinical Biomarkers
+                            (Blood/Plasma)</div>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-4">
+                                <label class="form-label">Aβ42 <span class="text-muted x-small">(pg/mL)</span></label>
+                                <input type="number" step="any" class="form-control" name="ab42" placeholder="800"
+                                    value="{{ ab42_val if ab42_val else '' }}">
+                                <div class="x-small text-muted mt-1"><i class="bi bi-info-circle"></i> Low Aβ42 levels
+                                    often correlate with amyloid plaque build-up.</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Total Tau <span
+                                        class="text-muted x-small">(pg/mL)</span></label>
+                                <input type="number" step="any" class="form-control" name="tau" placeholder="350"
+                                    value="{{ tau_val if tau_val else '' }}">
+                                <div class="x-small text-muted mt-1"><i class="bi bi-info-circle"></i> High Tau
+                                    indicates active neuronal damage and cell death.</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">pTau <span class="text-muted x-small">(pg/mL)</span></label>
+                                <input type="number" step="any" class="form-control" name="ptau" placeholder="75"
+                                    value="{{ ptau_val if ptau_val else '' }}">
+                                <div class="x-small text-muted mt-1"><i class="bi bi-info-circle"></i> pTau levels are
+                                    specific markers for neurofibrillary tangles.</div>
+                            </div>
+                        </div>
+
+                        <div class="input-section-title"><i class="bi bi-dna me-2"></i> Genetic Risk Factor</div>
+                        <div class="row g-3">
+                            <div class="col-md-5">
+                                <label class="form-label">APOE ε4 Genotype</label>
+                                <select class="form-select" name="apoe" required>
+                                    <option value="0" {{ 'selected' if apoe_val=='0' }}>No (ε4 Non-carrier)</option>
+                                    <option value="1" {{ 'selected' if apoe_val=='1' }}>Yes (ε4 Carrier)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-7 d-flex align-items-end">
+                                <button type="submit" name="action" value="predict_only" class="btn btn-predict w-100">
+                                    <i class="bi bi-lightning-charge-fill me-2"></i> Run Clinical Analysis
+                                </button>
+                            </div>
+                            <div class="col-12">
+                                <div class="x-small text-muted"><i class="bi bi-info-circle"></i> ε4 carrier status
+                                    increases late-onset Alzheimer's probability.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Risk Score Visualization -->
+                <div class="col-xl-3 col-md-6">
+                    <div class="card p-4 text-center">
+                        <div class="card-header border-0 p-0 mb-3 justify-content-center">
+                            <h6>Alzheimer Risk Score</h6>
+                        </div>
+                        {% if stage %}
+                        <div class="gauge-container">
+                            <canvas id="arsGauge"></canvas>
+                            <div class="gauge-value">{{ ars_score }}%</div>
+                        </div>
+                        <div class="mt-3">
+                            <div class="risk-badge risk-{{ ars_cat|replace(' ', '') }} mb-2">{{ ars_cat }} Profile</div>
+                            <p class="text-muted px-2"
+                                style="font-size: 0.75rem; color: #94a3b8; line-height: 1.5; margin-top: 1.25rem; margin-bottom: 0;">
+                                Alzheimer Risk Score represents an aggregated biomarker-based estimate of potential
+                                neurodegenerative activity.
+                                The score is derived from plasma biomarkers including Aβ42, Total Tau, and pTau,
+                                combined with demographic
+                                and genetic risk factors. Lower percentages typically indicate a healthier biomarker
+                                profile.
+                            </p>
+                        </div>
+                        {% else %}
+                        <div class="d-flex flex-column align-items-center justify-content-center h-100 text-muted">
+                            <i class="bi bi-activity mb-3" style="font-size: 3rem; opacity: 0.2;"></i>
+                            <p class="small">Awaiting analysis data</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Clinical Stage Panel -->
+                <div class="col-xl-3 col-md-6">
+                    <div class="card p-4 text-center">
+                        <div class="card-header border-0 p-0 mb-3 justify-content-center">
+                            <h6>Clinical Staging</h6>
+                        </div>
+                        {% if stage %}
+                        <div class="stage-banner mb-3">
+                            <div class="x-small text-muted text-uppercase fw-bold mb-1">Predicted Stage</div>
+                            <div class="stage-name">{{ stage }}</div>
+                        </div>
+                        <div class="px-2 mt-3">
+                            <div class="d-flex justify-content-between x-small fw-bold mb-1">
+                                <span>Model Confidence</span>
+                                <span>{{ confidence }}</span>
+                            </div>
+                            <div class="progress mb-2" style="height: 6px;">
+                                <div class="progress-bar bg-primary" role="progressbar" style="width: {{ confidence }}">
+                                </div>
+                            </div>
+                            <p class="x-small text-start text-muted mb-2">Profile matches characteristics of <strong>{{
+                                    stage }}</strong> stage.</p>
+                            <p class="text-muted text-start"
+                                style="font-size: 0.75rem; color: #94a3b8; line-height: 1.5; margin-top: 1.25rem; margin-bottom: 0;">
+                                Clinical staging categorizes the patient's cognitive condition based on biomarker
+                                patterns associated with Alzheimer’s disease progression.
+                                Stages range from Non-Demented to Moderate Dementia and reflect the severity of
+                                neurodegenerative impact.
+                            </p>
+                        </div>
+                        {% else %}
+                        <div class="d-flex flex-column align-items-center justify-content-center h-100 text-muted">
+                            <i class="bi bi-clipboard-pulse mb-3" style="font-size: 3rem; opacity: 0.2;"></i>
+                            <p class="small">Enter patient data to see results</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Row 2: Biomarker Analysis | Progression Risk Map -->
+            <div class="row g-4 mb-4">
+                <div class="col-xl-7">
+                    <div class="card p-4">
+                        <div class="card-header border-0 p-0 mb-4">
+                            <i class="bi bi-bar-chart-fill"></i>
+                            <h6>Interactive Biomarker Range Analysis</h6>
+                        </div>
+                        <div class="row px-2">
+                            {% if stage %}
+                            {% for key, val in [('Aβ42', ab42_val), ('Tau', tau_val), ('pTau', ptau_val)] %}
+                            {% set meta = biomarker_meta[key] %}
+                            <div class="col-12 mb-4">
+                                <div class="d-flex justify-content-between align-items-end mb-1">
+                                    <div>
+                                        <span class="fw-bold d-block">{{ key }}</span>
+                                        <span class="x-small text-muted">{{ meta.desc }}</span>
+                                    </div>
+                                    <span class="badge bg-light text-dark shadow-sm px-3 py-2 fw-bold">{{ val }} {{
+                                        meta.unit }}</span>
+                                </div>
+                                <div class="biomarker-track">
+                                    {% if key == 'Aβ42' %}
+                                    <div class="biomarker-range-safe"
+                                        style="left: 40%; width: 60%; background: var(--med-success);"></div>
+                                    <div class="x-small text-muted position-absolute w-100 mt-2 d-flex justify-content-between"
+                                        style="top: 10px;">
+                                        <span>Abnormal (< 500)</span>
+                                                <span>Normal Range (> 1000)</span>
+                                    </div>
+                                    {% else %}
+                                    <div class="biomarker-range-safe"
+                                        style="left: 0; width: 45%; background: var(--med-success);"></div>
+                                    <div class="x-small text-muted position-absolute w-100 mt-2 d-flex justify-content-between"
+                                        style="top: 10px;">
+                                        <span>Normal Range</span>
+                                        <span>High Abnormal</span>
+                                    </div>
+                                    {% endif %}
+                                    <div class="biomarker-marker" style="left: {{ range_pos[key] }}%;"></div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                            {% else %}
+                            <div class="col-12 text-center text-muted py-5">
+                                <i class="bi bi-bar-chart-line mb-2 d-block" style="font-size: 2rem; opacity: 0.2;"></i>
+                                <p class="small">Submit analysis to see range comparisons</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-5">
+                    <div class="card p-4">
+                        <div class="card-header border-0 p-0 mb-4">
+                            <i class="bi bi-graph-up-arrow"></i>
+                            <h6>Disease Progression Projection</h6>
+                        </div>
+                        <div style="height: 300px;">
+                            {% if stage %}
+                            <canvas id="progressionChart"></canvas>
+                            {% else %}
+                            <div class="d-flex flex-column align-items-center justify-content-center h-100 text-muted">
+                                <i class="bi bi-graph-up-arrow mb-2" style="font-size: 2rem; opacity: 0.2;"></i>
+                                <span class="small">Projection awaiting data</span>
+                            </div>
+                            {% endif %}
+                        </div>
+                        <p class="x-small text-muted mt-3 italic"><i class="bi bi-info-circle me-1"></i> Predicted risk
+                            of transition to a more advanced cognitive stage over time.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Row 3: Diagnostic Insight | Explainability -->
+            <div class="row g-4 mb-4">
+                <div class="col-xl-6">
+                    <div class="card p-4">
+                        <div class="card-header border-0 p-0 mb-4">
+                            <i class="bi bi-microscope"></i>
+                            <h6>Diagnostic Ratio Insight</h6>
+                        </div>
+                        <p class="small text-muted mb-4">Biomarker ratios are often more sensitive than individual
+                            markers for AD pathology detection.</p>
+                        <div class="row g-3">
+                            {% if stage %}
+                            <div class="col-md-6">
+                                <div class="ratio-box">
+                                    <div>
+                                        <div class="x-small text-muted fw-bold text-uppercase">Tau / Aβ42</div>
+                                        <div class="fs-4 fw-bold">{{ (tau_val|float / ab42_val|float)|round(2) if
+                                            ab42_val and ab42_val|float != 0 else 'N/A' }}</div>
+                                    </div>
+                                    <span class="badge bg-{{ ratio_stats['tau_ab42']['color'] }} p-2">{{
+                                        ratio_stats['tau_ab42']['label'] }}</span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="ratio-box">
+                                    <div>
+                                        <div class="x-small text-muted fw-bold text-uppercase">pTau / Aβ42</div>
+                                        <div class="fs-4 fw-bold">{{ (ptau_val|float / ab42_val|float)|round(3) if
+                                            ab42_val and ab42_val|float != 0 else 'N/A' }}</div>
+                                    </div>
+                                    <span class="badge bg-{{ ratio_stats['ptau_ab42']['color'] }} p-2">{{
+                                        ratio_stats['ptau_ab42']['label'] }}</span>
+                                </div>
+                            </div>
+                            <div class="mt-4">
+                                <div class="fw-bold small text-primary mb-2">Diagnostic Perspective:</div>
+                                <div class="interpretation-text m-0 small">
+                                    {{ interpretation }}
+                                </div>
+                            </div>
+                            {% else %}
+                            <div class="col-12 text-center text-muted py-4">
+                                <i class="bi bi-microscope mb-2 d-block" style="font-size: 2rem; opacity: 0.2;"></i>
+                                <p class="small">Ratio analysis available after submission</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-6">
+                    <div class="card p-4">
+                        <div class="card-header border-0 p-0 mb-4">
+                            <i class="bi bi-shield-check"></i>
+                            <h6>AI Explainability (SHAP Metrics)</h6>
+                        </div>
+                        <div class="row">
+                            <div class="col-12">
+                                <div style="height: 300px;">
+                                    {% if stage %}
+                                    <canvas id="shapChart"></canvas>
+                                    {% else %}
+                                    <div
+                                        class="d-flex flex-column align-items-center justify-content-center h-100 text-muted">
+                                        <i class="bi bi-shield-lock mb-2" style="font-size: 2rem; opacity: 0.2;"></i>
+                                        <span class="small">SHAP values calculated after analysis</span>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        <p class="x-small text-muted mt-3">The chart explains how each feature influenced the AI to
+                            arrive at the current staging prediction.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Row 4: Clinical Recommendations + Export Options -->
+            <div class="row g-4">
+                <div class="col-md-8">
+                    <div class="card p-4">
+                        <div class="card-header border-0 p-0 mb-4">
+                            <i class="bi bi-journal-medical"></i>
+                            <h6>Clinical Recommendations & Next Steps</h6>
+                        </div>
+                        <div class="row">
+                            {% if stage %}
+                            {% for rec in recommendations %}
+                            <div class="col-md-6">
+                                <div class="recommendation-pill">
+                                    <i class="bi bi-check-circle-fill"></i>
+                                    <span class="small">{{ rec }}</span>
+                                </div>
+                            </div>
+                            {% endfor %}
+                            {% else %}
+                            <div class="col-12 text-center text-muted py-3">
+                                <i class="bi bi-journal-medical mb-2 d-block"
+                                    style="font-size: 2rem; opacity: 0.2;"></i>
+                                <p class="small">Recommendations will be generated based on staging results</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card p-4">
+                        <div class="card-header border-0 p-0 mb-4">
+                            <i class="bi bi-file-earmark-arrow-down"></i>
+                            <h6>Export Diagnostic Data</h6>
+                        </div>
+                        <div class="d-grid gap-3">
+                            <button type="submit" name="action" value="generate_report" formtarget="_blank"
+                                class="btn btn-outline-primary d-flex justify-content-between align-items-center"
+                                {{ 'disabled' if not stage }}>
+                                <span><i class="bi bi-file-pdf me-2"></i> Clinical PDF Report</span>
+                                <i class="bi bi-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+
+    </div>
+
+    <footer class="text-center py-5 text-muted x-small">
+        <p class="mb-1 fw-bold">NeuroDiagnostic Research Institute | Confidential Medical Data</p>
+        <p>&copy; 2026 AI-Powered Clinical Support Platform. All Rights Reserved.</p>
+    </footer>
+
+    <script>
+        // Loading Animation Control
+        document.getElementById('analysisForm').onsubmit = function (e) {
+            const submitter = e.submitter;
+            const action = submitter ? submitter.value : null;
+            const form = this;
+
+            if (action === 'generate_report') {
+                const name = document.getElementById('patient_name').value;
+                const age = document.getElementById('age').value;
+                if (!name || !age) {
+                    alert("Please enter Patient Name and Age to generate the PDF report.");
+                    e.preventDefault();
+                    return false;
+                }
+            }
+
+            if (action === 'predict_only') {
+                e.preventDefault(); // Prevent direct submission
+
+                document.getElementById('loadingOverlay').style.display = 'flex';
+
+                // Step 1: Biomarker Analysis (Already active by default)
+
+                // Step 2: ML Staging
+                setTimeout(() => {
+                    document.getElementById('step1').classList.remove('active');
+                    document.getElementById('step2').classList.add('active');
+
+                    // Step 3: Diagnostic Insights
+                    setTimeout(() => {
+                        document.getElementById('step2').classList.remove('active');
+                        document.getElementById('step3').classList.add('active');
+
+                        // Final Submission
+                        setTimeout(() => {
+                            // Create a hidden input to preserve the 'predict_only' action
+                            const hiddenInput = document.createElement('input');
+                            hiddenInput.type = 'hidden';
+                            hiddenInput.name = 'action';
+                            hiddenInput.value = 'predict_only';
+                            form.appendChild(hiddenInput);
+                            form.submit();
+                        }, 800);
+                    }, 800);
+                }, 800);
+            }
+        };
+
+        {% if stage %}
+        // ARS Gauge Chart (Professional Semi-Circle)
+        const arsCtx = document.getElementById('arsGauge').getContext('2d');
+        const arsColor = '{{ "#10b981" if ars_cat == "Healthy" else "#3b82f6" if ars_cat == "Low Risk" else "#f59e0b" if ars_cat == "Moderate Risk" else "#ef4444" }}';
+
+        new Chart(arsCtx, {
+            type: 'doughnut',
+            data: {
+                datasets: [{
+                    data: [{{ ars_score }}, {{ 100 - ars_score | float }}],
+            backgroundColor: [arsColor, '#f1f5f9'],
+            borderWidth: 0,
+            circumference: 180,
+            rotation: 270,
+            cutout: '85%',
+            borderRadius: 20
+        }]
+        },
+            options: {
+            maintainAspectRatio: false,
+            plugins: { tooltip: { enabled: false } },
+            events: []
+        }
+    });
+
+        // Progression Line Chart (Enhanced Styles with Violet Gradient)
+        const progCtx = document.getElementById('progressionChart').getContext('2d');
+        const gradient = progCtx.createLinearGradient(0, 0, 0, 300);
+        gradient.addColorStop(0, 'rgba(109, 40, 217, 0.2)');
+        gradient.addColorStop(1, 'rgba(109, 40, 217, 0.05)');
+
+        new Chart(progCtx, {
+            type: 'line',
+            data: {
+                labels: ['Baseline', '1 Year', '3 Years', '5 Years'],
+                datasets: [{
+                    label: 'Progression Risk %',
+                    data: [0, {{ progression['1_year'] }}, {{ progression['3_year'] }}, {{ progression['5_year'] }}],
+            borderColor: '#6d28d9',
+            borderWidth: 4,
+            backgroundColor: gradient,
+            fill: true,
+            tension: 0.4,
+            pointRadius: 6,
+            pointBackgroundColor: '#fff',
+            pointBorderColor: '#6d28d9',
+            pointBorderWidth: 3,
+            pointHoverRadius: 8
+            }]
+        },
+            options: {
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    backgroundColor: '#1e293b',
+                    padding: 12,
+                    titleFont: { size: 14, weight: 'bold' },
+                    bodyFont: { size: 13 },
+                    displayColors: false,
+                    callbacks: {
+                        label: function (context) { return context.parsed.y + '% Progression Probability'; }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100,
+                    grid: { color: '#f1f5f9' },
+                    ticks: { color: '#64748b', font: { size: 11 } }
+                },
+                x: {
+                    grid: { display: false },
+                    ticks: { color: '#64748b', font: { size: 11 } }
+                }
+            }
+        }
+    });
+
+        // Interactive SHAP Bar Chart
+        const shapCtx = document.getElementById('shapChart').getContext('2d');
+        const rawShap = {{ shap_values | tojson | safe if shap_values else '[]' }};
+        const featureNames = {{ feature_names | tojson | safe if feature_names else '[]' }};
+
+        if (rawShap.length > 0) {
+            // Sort and pick top 10
+            const mappedData = featureNames.map((name, i) => ({
+                name: name,
+                value: rawShap[i]
+            })).sort((a, b) => Math.abs(b.value) - Math.abs(a.value)).slice(0, 10);
+
+            new Chart(shapCtx, {
+                type: 'bar',
+                data: {
+                    labels: mappedData.map(d => d.name),
+                    datasets: [{
+                        label: 'Feature Impact (SHAP)',
+                        data: mappedData.map(d => d.value),
+                        backgroundColor: mappedData.map(d => d.value > 0 ? 'rgba(109, 40, 217, 0.7)' : 'rgba(239, 68, 68, 0.7)'),
+                        borderColor: mappedData.map(d => d.value > 0 ? '#6d28d9' : '#ef4444'),
+                        borderWidth: 1,
+                        borderRadius: 5
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#1e1b4b',
+                            callbacks: {
+                                label: (ctx) => ` Impact: ${ctx.parsed.x.toFixed(4)}`
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { grid: { color: '#f1f5f9' } },
+                        y: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+        {% endif %}
+    </script>
+
+</body>
+
+</html>
